@@ -34,6 +34,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use function Symfony\Component\Translation\t;
 
@@ -271,10 +272,13 @@ class MissionCrudController extends AbstractCrudController
     public function management(
         MissionRepository $missionRepository,
         VehicleRepository $vehicleRepository,
+        Request $request,
     ): Response
     {
         $missionsStart = $missionRepository->findMissionToManagedByStatus(MissionState::START);
         $missionsPending = $missionRepository->findMissionToManagedByStatus(MissionState::PENDING);
+
+        $lastSelectedVehicle = $request->cookies->get('last_vehicle_id');
 
         $mappedStartMission = array_map(function ($item) {
             if ($item['express']) {
@@ -294,6 +298,7 @@ class MissionCrudController extends AbstractCrudController
             'start_missions' => $mappedStartMission,
             'pending_missions' => $mappedPendingMission,
             'vehicles' => $vehicles,
+            'selected_vehicle' => $lastSelectedVehicle,
         ]);
 
     }

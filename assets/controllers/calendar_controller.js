@@ -11,20 +11,45 @@ import itLocale from '@fullcalendar/core/locales/it';
 
 let currentVehicleId = 0;
 let notBeforeModal;
+let completeModal;
 let customSettings;
 let driverLogs;
 export default class extends Controller {
     static targets = ['settings', 'driverLogs',
-        'checkbox', 'vehicleChoice', 'draggable', 'viewUrl', 'dropUrl',
-        'moveUrl', 'mapUrl', 'chartUrl', 'pdfUrl', 'calendarEl',
-        'iframeMap', 'iframeChart', 'notBeforeModal'
+        'checkbox', 'vehicleChoice', 'calendarEl',
+        'iframeMap', 'iframeChart', 'notBeforeModal','completeModal','liveCheck'
     ]
     static values = {
-        vehicle: Number
+        vehicle: Number,
+        mercureUrl: String,
+        viewUrl: String,
+        dropUrl: String,
+        moveUrl: String,
+        mapUrl: String,
+        chartUrl: String,
+        pdfUrl: String,
+        lastVehicleIdCookie: { type: String, default: "last_vehicle_id" },
+        lastCalendarDateCookie: { type: String, default: "last_calendar_date" },
+        days: { type: Number, default: 1 }
     }
     connect() {
         // this.element.textContent = 'Hello Stimulus! Edit me in assets/controllers/hello_controller.js';
         notBeforeModal = new bootstrap.Modal(this.notBeforeModalTarget);
+        completeModal = new bootstrap.Modal(this.completeModalTarget);
+
+        var containerEl = document.getElementById('external-events');
+        new Draggable(containerEl, {
+            itemSelector: '.fc-event'
+        })
+
+        this.eventSource = new EventSource(this.mercureUrlValue);
+        this.eventSource.onmessage = event => {
+            if (this.liveCheckTarget.checked) {
+                let message = JSON.parse(event.data);
+                this.completeModalTarget.querySelector('#completeModalLabel').innerText = `${message.transition} complete on #${message.id}`;
+                completeModal.toggle();
+            }
+        }
     }
 
     settingsTargetConnected(el) {
@@ -39,28 +64,16 @@ export default class extends Controller {
         driverLogs = JSON.parse(data);
     }
 
-
-
-    notBeforeModalConnected(el) {
-    }
-
-    viewUrlTargetConnected(el) {
-        // console.log(el.dataset.url);
-    }
-
-    draggableTargetConnected(el) {
-        let drag = new Draggable(el);
-    }
-
     calendarElTargetConnected(el) {
-        let viewUrl = this.viewUrlTarget.dataset.url;
-        let dropUrl = this.dropUrlTarget.dataset.url;
-        let moveUrl = this.moveUrlTarget.dataset.url;
-        let mapUrl = this.mapUrlTarget.dataset.url;
-        let chartUrl = this.chartUrlTarget.dataset.url;
-        let pdfUrl = this.pdfUrlTarget.dataset.url;
+        let viewUrl = this.viewUrlValue;
+        let dropUrl = this.dropUrlValue;
+        let moveUrl = this.moveUrlValue;
+        let mapUrl = this.mapUrlValue;
+        let chartUrl = this.chartUrlValue;
+        let pdfUrl = this.pdfUrlValue;
         let iframeMap = this.iframeMapTarget;
         let iframeChart = this.iframeChartTarget;
+        let initialDate = this.getCookie(this.lastCalendarDateCookieValue)
 
         const fullCalendar = new Calendar(el, {
             plugins: [momentTimezonePlugin, dayGridPlugin, interactionPlugin, bootstrapPlugin, listPlugin, timeGridPlugin],
@@ -108,6 +121,7 @@ export default class extends Controller {
                 right: 'prev,next',
             },
             initialView: 'timeGridDay',
+            initialDate: initialDate,
             views: {
                 timeGridTwoDay: {
                     type: 'timeGrid',
@@ -168,6 +182,7 @@ export default class extends Controller {
             },
             // datesSet viene eseguito ogni volta che cambia lavista o si naviga con next/prev
             datesSet: (info) => {
+                this.setCookie(this.lastCalendarDateCookieValue, info.startStr, this.daysValue)
                 // console.log(info.startStr, info.endStr);
             },
             // dayHeaderDidMount eseguito quando cambia la vista
@@ -263,7 +278,12 @@ export default class extends Controller {
         return eventSources;
     }
 
-    renderCalendar(el) {
+    vehicleSelected(el) {
+        if (this.vehicleChoiceTarget.value) {
+            const selectedValue = this.vehicleChoiceTarget.value
+            this.setCookie(this.lastVehicleIdCookieValue, selectedValue, this.daysValue)
+        }
+
         this.calendarElTargetConnected(this.calendarElTarget);
     }
 
@@ -272,7 +292,24 @@ export default class extends Controller {
         // 2. Sostituisci lo spazio centrale con la "T" (standard ISO 8601)
         // 3. Aggiungi "Z" alla fine se è UTC (o gestisci il timezone)
         const isoString = phpObj.date.substring(0, 19).replace(' ', 'T') + 'Z';
-
         return new Date(isoString);
+    }
+
+    // Helpers per i cookie
+    setCookie(name, value, days) {
+        const maxAge = days * 24 * 60 * 60
+        document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; SameSite=Lax`
+    }
+
+    getCookie(name) {
+        const target = `${encodeURIComponent(name)}=`
+        const parts = document.cookie.split(";")
+        for (let part of parts) {
+            part = part.trim()
+            if (part.startsWith(target)) {
+                return decodeURIComponent(part.substring(target.length))
+            }
+        }
+        return null
     }
 }

@@ -19,6 +19,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Update;
 use Symfony\UX\Chartjs\Builder\ChartBuilderInterface;
 use Symfony\UX\Chartjs\Model\Chart;
 
@@ -80,8 +82,19 @@ class VehicleCrudController extends AbstractCrudController
     }
 
     #[AdminRoute('/localization')]
-    public function showVehicle(MissionRepository $missionRepository): Response
+    public function showVehicle(MissionRepository $missionRepository, HubInterface $hub): Response
     {
+        $update = new Update(
+            'https://truck26.it/admin/mission/managment',
+            json_encode([
+                'id' => 45,
+                'transition' => 'delivery',
+
+            ])
+        );
+
+        $hub->publish($update);
+
         return $this->render('admin/vehicle/vehicles_maps.html.twig', [
             'result' => $missionRepository->findLastVehiclePlace(),
         ]);

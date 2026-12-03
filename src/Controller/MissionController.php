@@ -5,24 +5,18 @@ namespace App\Controller;
 use App\Entity\DriverLog;
 use App\Entity\Mission;
 use App\Entity\PictureUpload;
-use App\Entity\Vehicle;
 use App\Form\UploadImageType;
 use App\Repository\DriverLogRepository;
 use App\Repository\MissionRepository;
-use App\Service\PdfService;
+use App\Repository\SettingRepository;
 use App\Workflow\MissionWorkflow;
 use App\Workflow\State\MissionState;
 use DateTime;
 use DateTimeImmutable;
-use Dompdf\Options;
-use phpDocumentor\Reflection\PseudoTypes\NonFalsyString;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\UX\Chartjs\Builder\ChartBuilderInterface;
-use Symfony\UX\Chartjs\Model\Chart;
 
 #[Route('/mission')]
 final class MissionController extends AbstractController
@@ -30,7 +24,8 @@ final class MissionController extends AbstractController
     public function __construct(
         readonly private MissionWorkflow $missionWorkflow,
         readonly private MissionRepository $missionRepository,
-        readonly private DriverLogRepository $driverLogRepository
+        readonly private DriverLogRepository $driverLogRepository,
+        readonly private SettingRepository $settingRepository,
     )
     {
     }
@@ -68,7 +63,7 @@ final class MissionController extends AbstractController
         $logs = $this->getDriverLog();
         if (null === $logs) {
             return $this->render('mission/sorry.html.twig', [
-                'message' => 'Non ho trovato missioni da te eseguito su questo mezzo!'
+                'message' => 'Non ho trovato missioni da te eseguite su questo mezzo!'
             ]);
         }
 
@@ -122,7 +117,6 @@ final class MissionController extends AbstractController
         if (true === $mission->isExpress()) {
             return $this->redirectToRoute('app_mission_load_express', [
                 'id' => $mission->getId(),
-                'when' => 'express'
             ]);
         }
 
@@ -152,33 +146,12 @@ final class MissionController extends AbstractController
     #[Route('/load/express/{id}', name: 'app_mission_load_express')]
     public function assign(Mission $mission): Response
     {
-        /*
-        $when = $request->query->get('when', false);
 
-        if ('tomorrow' === $when) {
-            $date = new DateTime('tomorrow');
-            $hour = rand(7,9);
-            $minute = rand(0, 2) * 20;
-            $date->setTime($hour, $minute);
-
-            $mission->setDeliveryAt(DateTimeImmutable::createFromMutable($date));
-            $mission->setScheduledAt(DateTimeImmutable::createFromMutable($date));
-        }
-
-        if ('today' === $when) {
-            $date = new DateTime('today');
-            $hour = rand(13, 15);
-            $minute = rand(0, 2) * 20;
-            $date->setTime($hour, $minute);
-
-            $mission->setDeliveryAt(DateTimeImmutable::createFromMutable($date));
-            $mission->setScheduledAt(DateTimeImmutable::createFromMutable($date));
-        }
-        */
 
         $message = false;
         $now = new DateTime('now');
 
+        // TODO use Setting to customize 16
         if ((int) $now->format('G') > 16 ) {
             return $this->redirectToRoute('app_mission_suspend', [
                 'id' => $mission->getId(),
@@ -192,7 +165,7 @@ final class MissionController extends AbstractController
 
         $vehicle = $mission->getPickingVehicle();
         $mission->setDeliveringVehicle($vehicle);
-        $this->missionWorkflow->load($mission);
+        $this->missionWorkflow->expressLoad($mission);
         $this->missionRepository->save($mission, true);
 
         return $this->render('mission/success.html.twig', [

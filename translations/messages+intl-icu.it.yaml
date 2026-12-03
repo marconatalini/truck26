@@ -212,3 +212,5 @@ Details: Dettagli
 no.pictures: 'Nessuna immagine'
 scope.help: 'Vuoto: visibile sempre. <br>Single: visibile SOLO su inserimento commessa <br>Multi: visibile SOLO su inserimento multiplo'
 reset.setting.confirmation: 'Vuoi impostare il valore iniziale?'
+no.start.mission: 'Nessun RITIRO'
+no.pending.mission: 'Nessuna CONSEGNA'

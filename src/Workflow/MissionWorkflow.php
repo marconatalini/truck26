@@ -53,6 +53,12 @@ class MissionWorkflow
         $this->missionRepository->save($mission);
     }
 
+    public function expressLoad(Mission $mission): void
+    {
+        $this->workflow->apply($mission, MissionTransition::MISSION_EXPRESS_LOAD);
+        $this->missionRepository->save($mission);
+    }
+
     public function load(Mission $mission): void
     {
         $this->workflow->apply($mission, MissionTransition::MISSION_LOAD);

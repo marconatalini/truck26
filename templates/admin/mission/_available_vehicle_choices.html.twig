@@ -1,10 +1,11 @@
-<div class="row row-cols-lg-auto g-3 align-items-center" {{ stimulus_action('calendar', 'renderCalendar', 'input') }}>
+<div class="row row-cols-lg-auto g-3 align-items-center" >
     <div class="col-12">
         <div class="form-floating mb-3">
             <select id="vehicleSelect" class="form-select" aria-label="Vehicle select"
+                {{ stimulus_action('calendar', 'vehicleSelected', 'input') }}
                 {{ stimulus_target('calendar', 'vehicleChoice') }}>
                 {% for vehicle in vehicles %}
-                    <option value="{{ vehicle.id }}"
+                    <option value="{{ vehicle.id }}" {{ vehicle.id == selected_vehicle ? 'selected' : '' }}
                         data-picking-url="{{ path('admin_mission_picking_vehicle', {vehicle_id: vehicle.id}) }}"
                         data-delivering-url="{{ path('admin_mission_delivering_vehicle', {vehicle_id: vehicle.id}) }}"
                         >{{ vehicle.plate }} {{ vehicle.model }}</option>
@@ -15,4 +16,12 @@
             <label for="vehicleSelect">{{ 'VEHICLE'|trans }}</label>
         </div>
     </div>
+    <div class="ms-auto">
+        <div class="form-check">
+            <label class="form-check-label" for="switchLive">Live</label>
+            <input class="form-check-input" type="checkbox" value="" id="switchLive"
+                {{ stimulus_target('calendar', 'liveCheck') }}>
+        </div>
+    </div>
 </div>
+

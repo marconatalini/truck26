@@ -7,23 +7,25 @@
 {% block content_header_wrapper %} {% endblock %}
 
 {% block main %}
-    <div class="mt-3" {{ stimulus_controller('calendar') }}>
+    <div class="mt-3" {{ stimulus_controller('calendar', {
+        mercureUrl: mercure('https://truck26.it/admin/mission/managment'),
+        viewUrl: absolute_url(path('admin_mission_detail', {entityId : 1})),
+        dropUrl: absolute_url(path('admin_mission_calendar_drop' , {id: 1})),
+        moveUrl: absolute_url(path('admin_mission_calendar_move', {id: 1})),
+        mapUrl: absolute_url(path('admin_vehicle_map', {id: 1})),
+        chartUrl: absolute_url(path('admin_vehicle_chart', {id: 1})),
+        pdfUrl: absolute_url(path('admin_vehicle_pdf', {id: 1})),
+    }) }}>
+
         <div data-settings="{{ render(path('app_setting_calendar')) }}" {{ stimulus_target('calendar', 'settings') }}></div>
         <div data-logs="{{ render(path('app_driver_log')) }}" {{ stimulus_target('calendar', 'driverLogs') }}></div>
 
-        <div data-url="{{ absolute_url(path('admin_mission_detail', {entityId : 1})) }}" {{ stimulus_target('calendar', 'viewUrl') }}></div>
-        <div data-url="{{ absolute_url(path('admin_mission_calendar_drop' , {id: 1})) }}" {{ stimulus_target('calendar', 'dropUrl') }}></div>
-        <div data-url="{{ absolute_url(path('admin_mission_calendar_move', {id: 1})) }}" {{ stimulus_target('calendar', 'moveUrl') }}></div>
-        <div data-url="{{ absolute_url(path('admin_vehicle_map', {id: 1})) }}" {{ stimulus_target('calendar', 'mapUrl') }}></div>
-        <div data-url="{{ absolute_url(path('admin_vehicle_chart', {id: 1})) }}" {{ stimulus_target('calendar', 'chartUrl') }}></div>
-        <div data-url="{{ absolute_url(path('admin_vehicle_pdf', {id: 1})) }}" {{ stimulus_target('calendar', 'pdfUrl') }}></div>
-
         <div class="row">
-            <div class="col-lg-3">
+            <div id="external-events" class="col-lg-3">
                 {{ include('admin/mission/_start_missions.html.twig') }}
                 {{ include('admin/mission/_pending_missions.html.twig') }}
             </div>
-            <div class="col-lg-9 min-vh-100">
+            <div class="col-lg-9 min-vh-100" id="calendar-container">
                 {{ include('admin/mission/_available_vehicle_choices.html.twig') }}
                 <div id="truck1-calendar" {{ stimulus_target('calendar', 'calendarEl') }}></div>
             </div>
@@ -55,7 +57,7 @@
             </div>
         </div>
 
-            <!-- Modal -->
+        <!-- Modal NotBeforeAlert -->
         <div class="modal fade" id="NotBeforeModal" tabindex="-1" aria-labelledby="NotBeforeModalLabel" aria-hidden="true"
             {{ stimulus_target('calendar', 'notBeforeModal') }}>
             <div class="modal-dialog">
@@ -74,5 +76,25 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal transition complete -->
+        <div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true"
+            {{ stimulus_target('calendar', 'completeModal') }}>
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <p class="modal-title fs-5" id="completeModalLabel"></p>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    {#<div class="modal-body">
+                        <p class="modal-message"></p>
+                    </div>#}
+                    {#<div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                    </div>#}
+                </div>
+            </div>
+        </div>
     </div>
+</div>
 {% endblock %}

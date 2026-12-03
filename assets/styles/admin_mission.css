@@ -43,3 +43,7 @@ div.fc-toolbar-chunk:nth-child(2) {
         display: block;
     }
 }
+
+#external-events .fc-event {
+    cursor: move;
+}

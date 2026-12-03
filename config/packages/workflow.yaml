@@ -13,8 +13,8 @@ framework:
                 - start
                 - assigned
                 - picked
-                - ready
                 - pending
+                - ready
                 - delivered
             transitions:
                 assign:
@@ -29,11 +29,14 @@ framework:
                     from: assigned
                     to: picked
                 suspend:
-                    from: [pending, picked]
+                    from: picked
                     to: pending
+                express_load:
+                    from: picked
+                    to: ready
                 load:
                     guard: "is_granted('ROLE_ADMIN')"
-                    from: [pending, picked]
+                    from: pending
                     to: ready
                 unload:
                     guard: "is_granted('ROLE_ADMIN')"
