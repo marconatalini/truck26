@@ -7,7 +7,7 @@
         {% if vehicle.plate is defined %}
             <h2 class="mb-4 text-center"> {{ 'Missions'|trans ~ ': ' ~ vehicle.plate }}</h2>
         {% else %}
-            <h2 class="mb-4 text-center"> {{ 'unassigned.missions'|trans }}</h2>
+            <h2 class="mb-4 text-center"> {{ 'unassigned.missions.title'|trans }}</h2>
         {% endif %}
         <div class="row row-cols-1 row-cols-md-3 g-4">
             {% for mission in missions %}

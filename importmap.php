@@ -51,4 +51,6 @@ return [
     '@fullcalendar/moment-timezone' => ['version' => '5.11.5'],
     'moment' => ['version' => '2.29.4'],
     'moment-timezone' => ['version' => '0.5.43'],
+    'leaflet.awesome-markers' => ['version' => '2.0.5'],
+    'leaflet.awesome-markers/dist/leaflet.awesome-markers.css' => ['version' => '2.0.5', 'type' => 'css'],
 ];

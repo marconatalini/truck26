@@ -4,6 +4,6 @@
     <!-- Contenitore Mappa con attributo data-places (JSON) -->
     <div id="map"
          data-places='{{ result|json_encode }}'
-        {{ stimulus_controller('vehicle-map') }}
+        {{ stimulus_controller('vehicle-map', { mode: 'noLine'}) }}
     ></div>
 {% endblock %}

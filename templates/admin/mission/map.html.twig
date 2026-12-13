@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Missions{% endblock %}
+
+{% block nav %}{% endblock %}
+
+{% block body %}
+    <div class="container-fluid d-flex flex-column vh-100 align-items-center">
+    {% if missions|length > 0 %}
+        <div id="map"
+             data-places='{{ missions|json_encode }}'
+             data-mode='all'
+            {{ stimulus_controller('vehicle-map', {
+                mode: 'noLine',
+            }) }}
+        ></div>
+    {% else %}
+        <h1 class="my-auto">{{ 'sorry.no.missions'|trans }}</h1>
+    {% endif %}
+    </div>
+{% endblock %}
+
+

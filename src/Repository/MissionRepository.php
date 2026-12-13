@@ -88,13 +88,17 @@ class MissionRepository extends ServiceEntityRepository
     public function findAllVehicleMissionCoords(Vehicle $vehicle): array
     {
         $sql = "
-        (select p.name, v.plate, adr.coordinates, m.scheduled_at from mission m
+        (select p.name, v.plate, adr.coordinates, m.scheduled_at, v.color, 'red' as bg_color,
+            m.weight, m.area
+            from mission m
             left join vehicle v on m.picking_vehicle_id = v.id
             left join place p on m.pickup_place_id = p.id
             left join address adr on p.address_id = adr.id
         where (m.picking_vehicle_id = :vehicle and m.picked = false))
         union all
-        (select p.name, v.plate, adr.coordinates, m.scheduled_at from mission m
+        (select p.name, v.plate, adr.coordinates, m.scheduled_at, v.color, 'green' as bg_color,
+            m.weight, m.area 
+            from mission m
             left join vehicle v on m.delivering_vehicle_id = v.id
             left join place p on m.delivery_place_id = p.id
             left join address adr on p.address_id = adr.id
@@ -109,6 +113,38 @@ class MissionRepository extends ServiceEntityRepository
         $result = $this->getEntityManager()->getConnection()->executeQuery($sql, $params);
         return $result->fetchAllAssociative();
     }
+
+    public function findAllUnmanagedMissionCoords(): array
+    {
+        $sql = "
+        (select p.name, v.plate, adr.coordinates, m.scheduled_at, v.color, 'red' as bg_color,
+            m.weight, m.area
+            from mission m
+            left join vehicle v on m.picking_vehicle_id = v.id
+            left join place p on m.pickup_place_id = p.id
+            left join address adr on p.address_id = adr.id
+        where (m.status = :start_status and m.picked = false))
+        union all
+        (select p.name, v.plate, adr.coordinates, m.scheduled_at, v.color, 'green' as bg_color,
+            m.weight, m.area
+            from mission m
+            left join vehicle v on m.delivering_vehicle_id = v.id
+            left join place p on m.delivery_place_id = p.id
+            left join address adr on p.address_id = adr.id
+         where (m.status = :pending_status and m.delivered = false))
+          order by scheduled_at ASC;
+        ";
+
+        $params = [
+            'start_status' => MissionState::START,
+            'pending_status' => MissionState::PENDING,
+        ];
+
+        $result = $this->getEntityManager()->getConnection()->executeQuery($sql, $params);
+        return $result->fetchAllAssociative();
+    }
+
+
 
     public function findPickingVehicleMission(string $start, string $end, Vehicle $vehicle): array
     {

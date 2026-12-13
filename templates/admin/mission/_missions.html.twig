@@ -1,0 +1,84 @@
+<div class="field-collection form-group" id="missions">
+    <div class="accordion">
+        <div class="field-collection-item field-collection-item-first">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#picking"
+                            aria-expanded="true" aria-controls="collapseOne">
+                        <i class="fa-solid fa-angle-right me-2  "></i>
+                        {{ 'pickup'|trans|upper }}
+                        {#<span class="badge rounded-pill text-bg-danger ms-2" {{ stimulus_target('calendar', 'startMissionBadge') }}>
+                            {{ start_missions|length }}
+                            <span class="visually-hidden">{{ 'unassigned.missions.count'|trans }}</span>
+                        </span>#}
+                    </button>
+                    <button type="button"
+                            class="btn btn-link btn-link-info field-collection-delete-button"
+                            title="{{ 'unassigned.missions.map'|trans }}"
+                        {{ stimulus_action('calendar', 'viewUnassignedMissionMap') }}>
+                        {#                            data-bs-toggle="offcanvas" data-bs-target="#offcanvasMissionsMap"> #}
+                        <i class="fa-regular fa-map"></i>
+                    </button>
+                </h2>
+                <div id="picking" class="accordion-collapse collapse show" data-bs-parent="#missions">
+                    <div>
+                        {% for mission in start_missions %}
+                            <div class="fc-event border border-2 border-danger rounded-2 mb-1 "
+                                {#                        {{ stimulus_target('calendar', 'draggable') }} #}
+                                 data-event="{{ mission|json_encode() }}"
+                            >
+                                <div class="d-flex">
+                                    <a class="mx-2 my-auto"
+                                       href="{{ path('admin_mission_detail', {entityId: mission.id}) }}"><i
+                                            class="fa-regular fa-circle-question"></i></a>
+                                    <p>{{ mission.pickupPlaceName }} > {{ mission.weight }}kg / {{ mission.area }}mq >
+                                        {% if mission.express %} <i
+                                            class="fa-solid fa-truck-fast"></i> {% endif %} {{ mission.deliveryPlaceName }}
+                                    </p>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="m-2">{{ 'no.start.mission'|trans }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="field-collection-item field-collection-item-last">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#delivering" aria-expanded="true" aria-controls="collapseOne">
+                        <i class="fa-solid fa-angle-right me-2"></i>
+                        {{ 'delivery'|trans|upper }}
+{#                        <span class="badge rounded-pill text-bg-success ms-2" {{ stimulus_target('calendar', 'pendingMissionBadge') }}>#}
+{#                            {{ pending_missions|length }}#}
+{#                            <span class="visually-hidden">{{ 'unassigned.missions.count'|trans }}</span>#}
+{#                        </span>#}
+                    </button>
+                </h2>
+                <div id="delivering" class="accordion-collapse collapse show" data-bs-parent="#missions">
+                    <div>
+                        {% for mission in pending_missions %}
+                            <div class="border border-2 border-success rounded-2 mb-1 fc-event"
+                                {#                        {{ stimulus_target('calendar', 'draggable') }} #}
+                                 data-event="{{ mission|json_encode() }}"
+                            >
+                                <div class="d-flex">
+                                    <a class="mx-2 my-auto"
+                                       href="{{ path('admin_mission_detail', {entityId: mission.id}) }}"><i
+                                            class="fa-regular fa-circle-question"></i></a>
+                                    <p>{{ mission.plate }} > {{ mission.weight }}kg / {{ mission.area }}mq
+                                        > {{ mission.deliveryPlaceName }}
+                                    </p>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="m-2">{{ 'no.pending.mission'|trans }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

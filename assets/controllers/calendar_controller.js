@@ -17,7 +17,9 @@ let driverLogs;
 export default class extends Controller {
     static targets = ['settings', 'driverLogs',
         'checkbox', 'vehicleChoice', 'calendarEl',
-        'iframeMap', 'iframeChart', 'notBeforeModal','completeModal','liveCheck'
+        'iframeMap', 'iframeChart',
+        'notBeforeModal','completeModal','liveCheck',
+        // 'startMissionBadge', 'pendingMissionBadge'
     ]
     static values = {
         vehicle: Number,
@@ -26,6 +28,7 @@ export default class extends Controller {
         dropUrl: String,
         moveUrl: String,
         mapUrl: String,
+        missionsMapUrl: String,
         chartUrl: String,
         pdfUrl: String,
         lastVehicleIdCookie: { type: String, default: "last_vehicle_id" },
@@ -68,19 +71,14 @@ export default class extends Controller {
         let viewUrl = this.viewUrlValue;
         let dropUrl = this.dropUrlValue;
         let moveUrl = this.moveUrlValue;
-        let mapUrl = this.mapUrlValue;
-        let chartUrl = this.chartUrlValue;
-        let pdfUrl = this.pdfUrlValue;
-        let iframeMap = this.iframeMapTarget;
-        let iframeChart = this.iframeChartTarget;
         let initialDate = this.getCookie(this.lastCalendarDateCookieValue)
 
         const fullCalendar = new Calendar(el, {
             plugins: [momentTimezonePlugin, dayGridPlugin, interactionPlugin, bootstrapPlugin, listPlugin, timeGridPlugin],
-            height: '95%',
+            // height: '95%',
             editable: true,
             droppable: true,
-            customButtons: {
+            /*customButtons: {
                 mapBtn: {
                     text: 'Mappa',
                     click: function() {
@@ -113,10 +111,10 @@ export default class extends Controller {
                         window.open(url, '_blank');
                     }
                 },
-            },
+            },*/
             headerToolbar: {
                 left: 'title',
-                center: 'mapBtn chartBtn pdfBtn',
+                // center: 'mapBtn chartBtn pdfBtn',
                 // right: 'timeGridTwoDay timeGridThreeDay prev,next',
                 right: 'prev,next',
             },
@@ -285,6 +283,42 @@ export default class extends Controller {
         }
 
         this.calendarElTargetConnected(this.calendarElTarget);
+    }
+
+    viewMissionMap(el) {
+        let url = new URL(this.mapUrlValue);
+        url.pathname = url.pathname.replace(/\/[^\/]*$/, `/${currentVehicleId}`);
+        const panelElement = document.getElementById('offcanvasMap')
+        const bsOffcanvas = new bootstrap.Offcanvas(panelElement);
+        this.iframeMapTarget.src = url;
+        bsOffcanvas.show();
+    }
+
+    viewUnassignedMissionMap(el) {
+        let url = new URL(this.missionsMapUrlValue);
+        const panelElement = document.getElementById('offcanvasMap')
+        // const panelElement = document.getElementById('offcanvasMissionsMap')
+        const bsOffcanvas = new bootstrap.Offcanvas(panelElement);
+        // this.iframeMissionsMapTarget.src = url;
+        this.iframeMapTarget.src = url;
+        bsOffcanvas.show();
+    }
+
+
+    viewLoadChart(el) {
+        let url = new URL(this.chartUrlValue);
+        url.pathname = url.pathname.replace(/\/[^\/]*$/, `/${currentVehicleId}`);
+        const panelElement = document.getElementById('offcanvasChart')
+        const bsOffcanvas = new bootstrap.Offcanvas(panelElement);
+        this.iframeChartTarget.src = url;
+        bsOffcanvas.show();
+        // window.open(url, '_blank');
+    }
+
+    printMissions(el) {
+        let url = new URL(this.pdfUrlValue);
+        url.pathname = url.pathname.replace(/\/[^\/]*$/, `/${currentVehicleId}`);
+        window.open(url, '_blank');
     }
 
     parsePhpDate(phpObj) {

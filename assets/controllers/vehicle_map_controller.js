@@ -1,9 +1,9 @@
 import { Controller } from '@hotwired/stimulus';
 import 'leaflet/dist/leaflet.min.css';
+import 'leaflet.awesome-markers/dist/leaflet.awesome-markers.css';
 import 'leaflet';
 import 'leaflet.icon.glyph'; // Carica il plugin
-
-
+import 'leaflet.awesome-markers';
 
 /*
  * This is an example Stimulus controller!
@@ -15,6 +15,9 @@ import 'leaflet.icon.glyph'; // Carica il plugin
  * Delete this file or adapt it for your use!
  */
 export default class extends Controller {
+    static values = {
+        mode: {type: String, default: 'full'},
+    }
 
     connect() {
         // 1. Inizializzazione della mappa su un punto generico
@@ -44,16 +47,27 @@ export default class extends Controller {
                 // 1. Rimuoviamo le parentesi tonde
                 // 2. Dividiamo la stringa alla virgola
                 const [lat, lng] = place.coordinates.replace(/[()]/g, '').split(',').map(parseFloat);
-                const marker = L.marker([lat,lng], {
+                /*const marker = L.marker([lat,lng], {
                         icon: L.icon.glyph({
                             prefix: 'fa',      // Prefisso per FontAwesome (es: fa-solid)
                             glyph: 'truck',     // Nome dell'icona (es: fa-car)
                             color: 'white',   // Colore del testo/icona
+                            glyphColor: 'red',   // Colore del testo/icona
                             bgPos: [0, 0],    // Opzionale
                             bgSize: [40, 62]  // Opzionale
                         })
                     })
                     .bindPopup(`<b>${place.name}</b><br>${place.plate}`)
+                ;*/
+
+                const marker = L.marker([lat,lng], {
+                        icon: L.AwesomeMarkers.icon({
+                            prefix: 'fa',
+                            icon: 'truck',
+                            markerColor: place.bg_color
+                        })
+                    })
+                    .bindPopup(`<b>${place.name}</b><br>${place.weight}kg | ${place.area}mq`)
                 ;
 
                 if ((place.plate !== lastVehicle && mode !== 'all') || mode === 'all') {
@@ -67,7 +81,7 @@ export default class extends Controller {
             });
 
             // Tracciamo la linea che unisce tutti i punti in ordine
-            if (pathCoordinates.length > 1) {
+            if (pathCoordinates.length > 1 && this.modeValue !== 'noLine') {
                 L.polyline(pathCoordinates, { color: 'orange' }).addTo(map);
             }
 

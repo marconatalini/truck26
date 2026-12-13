@@ -49,6 +49,7 @@ mission:
         lead: 'Carica una foto'
     empty:
         index: 'Nessuna missione'
+    print: 'Stampa'
 
 entities:
     App\Entity\Vehicle:
@@ -199,7 +200,11 @@ category:
     donation: 'donazione'
 dashboard.driverlog: 'Registro presenze'
 foreignKey.error.onTable: "Errore! L'elemento è collegato ad altri presenti sulla tabella \"{table}\""
-unassigned.missions: 'Nuove missioni'
+unassigned:
+    missions:
+        title: 'Nuove missioni'
+        count: 'Numero missioni da gestire'
+    missions.map: 'Mappa missioni'
 Dashboard: Pannello
 Settings: Impostazioni
 Import: Importare
@@ -214,3 +219,6 @@ scope.help: 'Vuoto: visibile sempre. <br>Single: visibile SOLO su inserimento co
 reset.setting.confirmation: 'Vuoi impostare il valore iniziale?'
 no.start.mission: 'Nessun RITIRO'
 no.pending.mission: 'Nessuna CONSEGNA'
+place.map: 'Mappa'
+load.chart: 'Carico'
+

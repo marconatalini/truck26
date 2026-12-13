@@ -7,27 +7,44 @@
 {% block content_header_wrapper %} {% endblock %}
 
 {% block main %}
-    <div class="mt-3" {{ stimulus_controller('calendar', {
+    <div class="mt-3"
+        {{ stimulus_controller('calendar', {
         mercureUrl: mercure('https://truck26.it/admin/mission/managment'),
         viewUrl: absolute_url(path('admin_mission_detail', {entityId : 1})),
         dropUrl: absolute_url(path('admin_mission_calendar_drop' , {id: 1})),
         moveUrl: absolute_url(path('admin_mission_calendar_move', {id: 1})),
         mapUrl: absolute_url(path('admin_vehicle_map', {id: 1})),
+        missionsMapUrl: absolute_url(path('admin_mission_map')),
         chartUrl: absolute_url(path('admin_vehicle_chart', {id: 1})),
         pdfUrl: absolute_url(path('admin_vehicle_pdf', {id: 1})),
-    }) }}>
+    }) }}
+    >
 
         <div data-settings="{{ render(path('app_setting_calendar')) }}" {{ stimulus_target('calendar', 'settings') }}></div>
         <div data-logs="{{ render(path('app_driver_log')) }}" {{ stimulus_target('calendar', 'driverLogs') }}></div>
 
-        <div class="row">
-            <div id="external-events" class="col-lg-3">
-                {{ include('admin/mission/_start_missions.html.twig') }}
-                {{ include('admin/mission/_pending_missions.html.twig') }}
-            </div>
-            <div class="col-lg-9 min-vh-100" id="calendar-container">
+        <div class="row row-cols-1 row-cols-lg-2">
+            <div id="external-events" class="col-12 col-lg-4">
+                {{ include('admin/mission/_missions.html.twig') }}
                 {{ include('admin/mission/_available_vehicle_choices.html.twig') }}
+                <div class="d-flex gap-2 justify-content-between">
+                    <button class="btn btn-secondary" type="button" {{ stimulus_action('calendar', 'viewMissionMap') }}>
+                        {{ 'place.map'|trans }} <i class="fa-regular fa-map"></i></button>
+                    <button class="btn btn-secondary" type="button" {{ stimulus_action('calendar', 'viewLoadChart') }}>
+                        {{ 'load.chart'|trans }} <i class="fa-solid fa-cart-flatbed"></i></button>
+                    <button class="btn btn-secondary" type="button" {{ stimulus_action('calendar', 'printMissions') }}>
+                        {{ 'mission.print'|trans }} <i class="fa-solid fa-print"></i></button>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8 position-relative" id="calendar-container">
                 <div id="truck1-calendar" {{ stimulus_target('calendar', 'calendarEl') }}></div>
+                <div class="position-absolute bottom-0 end-0 z-2 me-3 bg-light pe-1">
+                    <div class="form-check">
+                        <label class="form-check-label" for="switchLive">Live</label>
+                        <input class="form-check-input" type="checkbox" value="" id="switchLive"
+                            {{ stimulus_target('calendar', 'liveCheck') }}>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -96,5 +113,4 @@
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

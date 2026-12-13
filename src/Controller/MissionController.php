@@ -25,7 +25,6 @@ final class MissionController extends AbstractController
         readonly private MissionWorkflow $missionWorkflow,
         readonly private MissionRepository $missionRepository,
         readonly private DriverLogRepository $driverLogRepository,
-        readonly private SettingRepository $settingRepository,
     )
     {
     }
@@ -51,6 +50,25 @@ final class MissionController extends AbstractController
         $missions = $this->missionRepository->findAllOpenMissionsByVehicle($vehicle);
 
         return $this->render('mission/index.html.twig', [
+            'vehicle' => $vehicle,
+            'missions' => $missions,
+        ]);
+    }
+
+    #[Route('/map', name: 'app_mission_map')]
+    public function missionMap(): Response
+    {
+        /** @var DriverLog $logs */
+        $logs = $this->getDriverLog();
+        $vehicle = null;
+        $missions = null;
+
+        if (null !== $logs) {
+            $vehicle = $logs->getVehicle();
+            $missions = $this->missionRepository->findAllVehicleMissionCoords($vehicle);
+        }
+
+        return $this->render('mission/map.html.twig', [
             'vehicle' => $vehicle,
             'missions' => $missions,
         ]);
@@ -89,8 +107,6 @@ final class MissionController extends AbstractController
             'missions' => $missions,
         ]);
     }
-
-
 
     #[Route('/{id}', name: 'app_mission_detail')]
     public function detail(Mission $mission): Response
@@ -147,7 +163,6 @@ final class MissionController extends AbstractController
     public function assign(Mission $mission): Response
     {
 
-
         $message = false;
         $now = new DateTime('now');
 
@@ -173,8 +188,6 @@ final class MissionController extends AbstractController
         ]);
     }
 
-
-
     #[Route('/delivery/{id}', name: 'app_mission_delivery')]
     public function delivery(Mission $mission): Response
     {
@@ -185,7 +198,6 @@ final class MissionController extends AbstractController
             'message' => 'mission.delivery.message',
         ]);
     }
-
 
     #[Route('/add/{id}', name: 'app_mission_add_picture')]
     public function addPicture(Mission $mission, Request $request): Response

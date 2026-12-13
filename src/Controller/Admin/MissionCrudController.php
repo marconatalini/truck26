@@ -34,7 +34,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use function Symfony\Component\Translation\t;
 
@@ -49,7 +48,7 @@ class MissionCrudController extends AbstractCrudController
     {
         return $crud
             ->setDefaultSort(['id' => 'DESC'])
-            ->setSearchFields(['pickupPlace.name', 'deliveryPlace.name', 'pickingVehicle.plate', 'deliveringVehicle.plate'])
+            ->setSearchFields(['id', 'pickupPlace.name', 'deliveryPlace.name', 'pickingVehicle.plate', 'deliveringVehicle.plate'])
         ;
     }
 
@@ -301,5 +300,14 @@ class MissionCrudController extends AbstractCrudController
             'selected_vehicle' => $lastSelectedVehicle,
         ]);
 
+    }
+
+    #[AdminRoute('/map', name: 'map')]
+    public function map(MissionRepository $missionRepository): Response
+    {
+
+        return $this->render('admin/mission/map.html.twig', [
+            'missions' => $missionRepository->findAllUnmanagedMissionCoords()
+        ]);
     }
 }

@@ -3,10 +3,8 @@
 namespace App\Controller\Admin;
 
 use App\Controller\Admin\Filter\CoordsFilter;
-use App\Entity\Address;
 use App\Entity\Place;
 use App\Form\ExcelUploadType;
-use App\Service\ExcelExporterService;
 use App\Service\ExcelImportService;
 use App\Service\JsonToExcelService;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -22,9 +20,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\BatchActionDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use phpDocumentor\Reflection\DocBlock\Serializer;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -186,18 +183,27 @@ class PlaceCrudController extends AbstractCrudController
                     }
                 } else {
                     $places = $excelImportService->getPlaces();
+                    $c = 0;
                     if (!empty($places)) {
-                        $entityManager = $this->container->get('doctrine')->getManagerForClass(Place::class);
-                        try {
-                            foreach ($places as $place) {
+                        $doctrine = $this->container->get('doctrine');
+                        $entityManager = $doctrine->getManagerForClass(Place::class);
+                        foreach ($places as $place) {
+                            try {
                                 $entityManager->persist($place);
                                 $entityManager->flush();
+                                $c ++;
+                            } catch (UniqueConstraintViolationException $e) {
+                                // Reset the closed EntityManager and Get a fresh EntityManager
+                                $doctrine->resetManager();
+                                $entityManager = $doctrine->getManagerForClass(Place::class);
+                                continue; //elaborate an other place
                             }
-                            // --- File valido! ---
-                            $this->addFlash('success', 'File Excel validato e caricato con successo!');
-                        } catch (UniqueConstraintViolationException $e) {
-                            $this->addFlash('warning', $e->getMessage());
                         }
+                        if ($c < count($places)) {
+                            $this->addFlash('warning', 'Sono stati ignorati i luoghi già presenti.');
+                        }
+                        // --- File valido! ---
+                        $this->addFlash('success', sprintf('Caricato %d nuovi luoghi su %d presenti nel file.', $c, count($places)));
 
                     }
                     // Qui puoi leggere i dati o fare un redirect per evitare il re-submit
